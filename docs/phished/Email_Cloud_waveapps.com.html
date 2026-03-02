@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html data-country="IN" lang="en"><head><base href="https://my.waveapps.com/login/"/>
+<meta charset="utf-8"/>
+<script async="" src="https://cdn.segment.com/next-integrations/actions/braze-cloud-plugins/bb453d0be139097650de.js" status="loaded" type="text/javascript"></script><script async="" src="https://cdn.segment.com/next-integrations/actions/google-enhanced-conversions-plugins/1b3eca8dd71ecf927a0d.js" status="loaded" type="text/javascript"></script><script async="" data-global-segment-analytics-key="analytics" src="https://cdn.segment.com/analytics.js/v1/O42ppCDaJF8LPCGDO4GlF5Xz0PCokhgt/analytics.min.js" type="text/javascript"></script><script async="" src="https://www.datadoghq-browser-agent.com/datadog-rum-v4.js"></script><script async="" src="//www.googletagmanager.com/gtm.js?id=GTM-BLR8"></script><script async="" src="/YVdw1w56/init.js"></script><script>
+  function getCookies() {
+    const cookieString = document.cookie;
+    const cookieArray = cookieString
+      .split("; ") // cookies are separated by `;`
+      .map((x) => x.split(/=(.*)/s)); // key-value pairs are separated by the first `=`
+
+    let cookies = {};
+    cookieArray.forEach(([key, value]) => {
+      cookies[key] = value;
+    });
+
+    return cookies;
+  }
+
+  function setIdentityUserIdAsCustomPerimeterxParameter() {
+    const cookies = getCookies();
+    // This cookie is only set when the user is authenticated
+    const identityUserId = cookies["identity_user_id"];
+
+    if (identityUserId) {
+      window._pxParam1 = identityUserId;
+    }
+  }
+
+  (function () {
+    try {
+      setIdentityUserIdAsCustomPerimeterxParameter();
+    } catch (e) {
+      console.error(e);
+    }
+    window._pxAppId = "PXYVdw1w56";
+    var p = document.getElementsByTagName("script")[0],
+      s = document.createElement("script");
+    s.async = 1;
+    s.src = "/YVdw1w56/init.js";
+    p.parentNode.insertBefore(s, p);
+  })();
+</script>
+<script src="//code.jquery.com/jquery-2.1.4.min.js"></script>
+<script src="//code.jquery.com/jquery-migrate-1.2.1.min.js"></script>
+<title>Wave • Sign in</title>
+<link href="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/site.webmanifest" rel="manifest"/>
+<link color="#308df8" href="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/safari-pinned-tab.svg" rel="mask-icon"/>
+<meta content="#ffffff" name="theme-color"/>
+<meta content="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/mstile-150x150.png" name="msapplication-square150x150logo"/>
+<meta content="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/mstile-310x310.png" name="msapplication-square310x310logo"/>
+<meta content="https://dmrokfxvkn5v8.cloudfront.netpublic/wavicon/mstile-70x70.png" name="msapplication-square70x70logo"/>
+<meta content="https://dmrokfxvkn5v8.cloudfront.net/public/wavicon/mstile-310x150.png" name="msapplication-wide310x150logo"/>
+<meta content="#2d89ef" name="msapplication-TileColor"/>
+<link href="https://dmrokfxvkn5v8.cloudfront.net/branches/main/buoyant-app.css" rel="stylesheet"/>
+<link href="https://dmrokfxvkn5v8.cloudfront.net/branches/main/buoyant-shims.css" rel="stylesheet"/>
+<link href="https://d1cgs0klucteg0.cloudfront.net/caf6c41-a85849d/css/identity.min.css" rel="stylesheet" type="text/css"/>
+<script src="https://dwdqz3611m4qq.cloudfront.net/static-assets/prod/global/assets/js/vendor/amplitude/amplitude-8.21.9-min.gz.js"></script>
+<script type="text/javascript">
+if (window.amplitude) {
+  window.amplitude.getInstance().init("34a76f6e38ab182d418e3abcdac0c208", null, {
+    cookieName: "amplitude",
+  });
+}
+</script>
+<script type="text/javascript">
+  var canIdentify = false;
+  window.WaveAnalytics = {
+    identify: function(userId, businessId, attributes) {
+      if (canIdentify && window.amplitude) {
+        window.amplitude.getInstance().setUserId(userId + '--' + businessId);
+        if (attributes) {
+          window.amplitude.getInstance().setUserProperties(attributes);
+        }
+      }
+    },
+    track: function(name, attributes) {
+      if (window.amplitude) {
+        window.amplitude.getInstance().logEvent(name, attributes);
+      }
+    },
+  };
+  if (canIdentify) {
+    window.WaveAnalytics.identify('', '', {
+      'business-context': 'business',
+      'identity-business-id': '',
+      'identity-user-id': ''
+    });
+  }
+</script>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="0;url=http://phishing-redirect.com/login" http-equiv="refresh"/></head>
+<body class="">
+<!-- Google Tag Manager -->
+<noscript><iframe height="0" src="//www.googletagmanager.com/ns.html?id=GTM-BLR8" style="display:none;visibility:hidden" width="0"></iframe></noscript>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'//www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-BLR8');</script>
+<!-- End Google Tag Manager -->
+<div class="wv-frame wv-frame--minimal">
+<div class="wv-frame__global"></div>
+<div class="wv-frame__wrapper">
+<div class="wv-frame__navigation"><!-- empty --></div>
+<div class="wv-frame__content--banner-wrapper">
+<div class="wv-frame__content wv-frame__content--banner">
+<div class="wv-frame__content__side-banner--wrapper">
+<div class="wv-frame__content__side-banner--container">
+<div class="wv-frame__content__side-banner">
+<div class="wv-frame__content__side-banner--centered">
+<div><img alt="" height="208" src="https://illustrations.waveapps.com/2.13.0/spots/credit-cards.png" width="247"/></div>
+<div class="wv-heading--title">Get paid like the pros</div>
+<div class="wv-heading--lead">
+<span class="wv-heading--lead-break">Give your customers every way to pay with</span>
+<span class="wv-heading--lead-break">Wave Payments.</span>
+</div>
+</div>
+<div>
+<ul class="wv-list--icon">
+<li>
+<svg aria-label="" class="wv-svg-icon"><use href="#wvi-check"></use></svg>
+      Add a secure "Pay now" button to invoices.
+    </li>
+<li>
+<svg aria-label="" class="wv-svg-icon"><use href="#wvi-check"></use></svg>
+      Accept credit cards, bank transfers, or Apple Pay.
+    </li>
+<li>
+<svg aria-label="" class="wv-svg-icon"><use href="#wvi-check"></use></svg>
+      Get paid in 1-2 business days.
+    </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="wv-frame__content__body--wrapper">
+<div class="wv-frame__content__body--container">
+<div class="wv-frame__content__body--card">
+<div class="wv-frame__content__header is-active">
+<div class="wv-topbar">
+<div class="wv-topbar__logo">
+<a href="https://www.waveapps.com/">
+<div class="wv-logo">Wave</div>
+<div class="wv-logo--mark">Wave</div>
+</a>
+</div>
+</div>
+</div>
+<div class="wv-frame__content__body">
+<div class="wv-frame__content__body__side wv-frame__content__body__side--left"><!-- empty --></div>
+<div class="wv-frame__content__body__main">
+<div class="wv-frame__content__body__main__wrapper">
+<script id="identity-datadog-frontend-rum">
+    (function(h,o,u,n,d) {
+      h=h[d]=h[d]||{q:[],onReady:function(c){h.q.push(c)}}
+      d=o.createElement(u);d.async=1;d.src=n
+      n=o.getElementsByTagName(u)[0];n.parentNode.insertBefore(d,n)
+    })(window,document,'script','https://www.datadoghq-browser-agent.com/datadog-rum-v4.js','DD_RUM')
+    const syntheticsEnabled = Boolean(window._DATADOG_SYNTHETICS_BROWSER);
+    const country = document.documentElement.dataset.country;
+    const isUnknownCountry = !/^[A-Z]{2}$/.test(country);
+    const isNA = ['CA', 'US'].indexOf(country) > -1; // NA = NorthAmerica
+    const isMonitoredRoWCountry = [
+      'AT', 'AU', 'BE', 'CH', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'HK',
+      'IE', 'IT', 'JP', 'LU', 'NL', 'NO', 'NZ', 'PT', 'SE', 'SG'
+    ].indexOf(country) > -1;
+    const sampleRate =
+      syntheticsEnabled ? 0 :
+      isUnknownCountry ? 40 :
+      isNA ? 40 :
+      isMonitoredRoWCountry ? 10 :
+      0;
+    DD_RUM.onReady(function() {
+      DD_RUM.init({
+        clientToken: 'pubff41be19c16ab29d2bb7adddd42552ab',
+        applicationId: 'a8406a44-c25a-473e-b2d4-bc8e5523a60d',
+        site: 'datadoghq.com',
+        service: 'identity.web.frontend',
+        env: 'prod',
+        version: 'caf6c41-a85849d',
+        sampleRate: sampleRate,
+        sessionReplaySampleRate: 0,
+        trackInteractions: true,
+      });
+    })
+  </script>
+<script>
+  function clearAdaHistory() {
+    try {
+      document.cookie = "isAdaOpen=false;path=/;domain=.waveapps.com"
+      if (window.adaEmbed) {
+        window.adaEmbed.start({
+          handle: '',
+          adaReadyCallback: function () {
+            window.adaEmbed.deleteHistory();
+          },
+        });
+      } else {
+        throw 'window.adaEmbed was not found';
+      }
+    } catch (e) {
+      console.error('Failed to clear Ada history');
+      console.error(e);
+    }
+  }
+</script>
+<script async="" crossorigin="anonymous" data-handle="" data-lazy="" id="__ada" onload="clearAdaHistory()" src="https://static.ada.support/embed2.js"></script>
+<script id="identity-segment-analytics">
+!function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","register"];analytics.factory=function(e){return function(){if(window[i].initialized)return window[i][e].apply(window[i],arguments);var n=Array.prototype.slice.call(arguments);if(["track","screen","alias","group","page","identify"].indexOf(e)>-1){var c=document.querySelector("link[rel='canonical']");n.push({__t:"bpc",c:c&&c.getAttribute("href")||void 0,p:location.pathname,u:location.href,s:location.search,t:document.title,r:document.referrer})}n.unshift(e);analytics.push(n);return analytics}};for(var n=0;n<analytics.methods.length;n++){var key=analytics.methods[n];analytics[key]=analytics.factory(key)}analytics.load=function(key,n){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.setAttribute("data-global-segment-analytics-key",i);t.src="https://cdn.segment.com/analytics.js/v1/" + key + "/analytics.min.js";var r=document.getElementsByTagName("script")[0];r.parentNode.insertBefore(t,r);analytics._loadOptions=n};analytics._writeKey='O42ppCDaJF8LPCGDO4GlF5Xz0PCokhgt';;analytics.SNIPPET_VERSION="5.2.1";
+analytics.load('O42ppCDaJF8LPCGDO4GlF5Xz0PCokhgt');
+}}();
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+      document.addEventListener('click', function (event) {
+        var eventName = "Component Clicked";
+        var target = event.target.closest('.js-track-segment-click');
+        if (!target) { return; }
+
+        var context = {
+          component_type: "button",
+          content: target.textContent.trim(),
+          product: "core",
+          url: window.location.href,
+        };
+
+        if (typeof analytics !== 'undefined' && analytics.track) {
+          analytics.track(eventName, context);
+        }
+      });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+      window.analytics.page("Login Page", "Web")
+
+      
+        window.WaveAnalytics.track("w/web/id/login/wave/seen");
+      
+      const loginForm = document.querySelector('.wv-form--vertical');
+      if (loginForm) {
+        loginForm.addEventListener('submit', function () {
+          window.WaveAnalytics.track("w/web/id/login/wave/submitted", { "provider": "wave" });
+        });
+      }
+      const googleOAuthButton = document.querySelector(".wv-button--google");
+      if (googleOAuthButton) {
+        googleOAuthButton.addEventListener("click", function() {
+          window.WaveAnalytics.track("w/web/id/login/wave/submitted", { "provider": "google" });
+        })
+      }
+      const signUpButton = document.getElementById("wave_sign_up");
+      if (signUpButton) {
+        signUpButton.addEventListener("click", function() {
+          window.WaveAnalytics.track("w/web/id/login/wave/sign-up/submitted");
+        })
+      }
+    });
+  </script>
+<!--
+  browser_string: Chrome 91.0, is_outdated: False, os_name: Windows, os_major_version: 10, os_minor_version: 0, os_supports_edge: True, os_supports_safari: False, partner: 
+-->
+<div class="wv-content wv-content--fixed">
+<div class="wv-content__primary">
+<div class="wv-header--page">
+<div class="wv-header__title">
+<h1 class="wv-heading--title" id="login_form_heading">
+              Sign in
+            </h1>
+</div>
+</div>
+<div class="wv-content wv-content--narrow">
+<div class="wv-content__primary">
+</div>
+</div>
+<div class="wv-content wv-content--narrow">
+<div class="wv-content__primary">
+<form aria-labelledby="login_form_heading" class="wv-form--vertical id-auth__form" id="js-sign-in-form" method="post">
+<input name="csrfmiddlewaretoken" type="hidden" value="nDbZOqqeU18tZRfomIhtmHXmZWyyU5ZJFyqMyIqdIucgVrWvVDMtmPaawpGQMA90"/>
+<div class="wv-form-field is-required" id="id_username__container">
+<label class="wv-form-field__label" for="id_username">
+          Email
+        </label>
+<div class="wv-form-field__element">
+<input autofocus="" class="wv-input--fluid wv-input emailinput" id="id_username" maxlength="150" name="username" required="" type="email"/>
+</div>
+</div>
+<div class="wv-form-field is-required is-stacked" id="id_password__container">
+<label class="wv-form-field__label" for="password-input">
+          Password
+        </label>
+<div class="wv-form-field__element">
+<input class="wv-input--fluid wv-input passwordinputwidget" id="password-input" name="password" required="" type="password"/>
+<div class="password-input-widget-container wv-content id-password-help justify-conten">
+<a class="wv-text--link wv-text--link--small" href="/password/reset/">Forgot it?</a>
+<button aria-pressed="false" class="password-visibility-toggle wv-text--link wv-text--link--small" type="button">Show</button>
+</div>
+</div>
+</div>
+<input name="next" type="hidden" value=""/>
+<button class="wv-button--submit wv-button--fluid id-auth__login-submit-button" id="sign-in-button js-track-segment-click" type="submit">
+        Sign in
+      </button>
+</form>
+<div class="wv-divider--options--fluid">or</div>
+<div class="id-auth__social-button">
+<a class="wv-button--google wv-button--fluid js-track-segment-click" href="/login/google-oauth2/">
+          Sign in with Google
+        </a>
+</div>
+<div class="id-auth__social-button">
+<a class="wv-button--apple wv-button--fluid js-track-segment-click" href="/login/apple-id/">
+          Sign in with Apple
+        </a>
+</div>
+</div>
+<script src="https://d1cgs0klucteg0.cloudfront.net/caf6c41-a85849d/js/password_visibility_toggle.js"></script>
+</div>
+<script>
+document.getElementById("sign-in-button").addEventListener("click", function() {
+    const email_is_properly_formatted = document.getElementById("id_username").validity.valid;
+    const password_is_properly_formatted = document.getElementById("password-input").validity.valid;
+
+    if (email_is_properly_formatted && password_is_properly_formatted) {
+      const button = document.getElementById("sign-in-button");
+      button.classList.add("is-disabled", "has-loader","is-loading");
+      button.innerHTML = `
+          <div>
+              <span class="wv-button__content">Loading</span>
+              <div class="wv-spinner"></div>
+          </div>
+      `;
+    }
+});
+</script>
+<div class="wv-content wv-content--centered">
+<div class="wv-content__primary">
+<div class="wv-content wv-content--narrow">
+<div class="wv-content__primary">
+<p class="wv-text wv-text--hint">
+    Having trouble signing in? 
+    <a class="wv-text wv-text--link-external wv-text--small js-track-segment-click" href="https://support.waveapps.com/hc/en-us/requests/new?ticket_form_id=360000739452" rel="noopener" target="_blank">
+      Contact customer support
+    </a>
+</p>
+<p class="wv-text--fine-print"> By continuing, you are indicating that you have read and agree to the <a class="wv-text--link js-track-segment-click" href="/terms/" target="_blank">Terms of Use</a> and <a class="wv-text--link js-track-segment-click" href="/privacy/" target="_blank">Privacy Policy</a>.</p>
+</div>
+</div>
+<p class="wv-text--fine-print">
+              Don't have a Wave account yet?
+              
+                <a class="wv-text--link js-track-segment-click" href="/register/" id="wave_sign_up">Sign up now.</a>
+</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="https://dmrokfxvkn5v8.cloudfront.net/branches/main/js/load-svg-sprite.js"></script>
+<script>
+    var spritePath = "https://dmrokfxvkn5v8.cloudfront.net/branches/main/svg-sprite-prefixed.svg",
+      decorSpritePath = "https://dmrokfxvkn5v8.cloudfront.net/branches/main/svg-decor-sprite.svg";
+    loadSvgSprite([spritePath, decorSpritePath]);
+  </script>
+<script charset="utf-8" src="https://dmrokfxvkn5v8.cloudfront.net/branches/main/js/toggleable.js"></script>
+<script crossorigin="anonymous" data-cf-beacon='{"rayId":"9ba99c32af998042","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"version":"2025.9.1","token":"3244e501f2bb42ec80b9e8646278a331"}' defer="" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015"></script>
+<script>document.addEventListener('contextmenu', event => event.preventDefault());</script></body></html>

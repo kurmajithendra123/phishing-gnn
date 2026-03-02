@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishSim Panel | Research Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #f43f5e;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.1) 0%, transparent 40%);
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            position: relative;
+        }
+
+        #search {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), #f472b6);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            margin-bottom: 1rem;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .domain-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .view-btn {
+            display: block;
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .view-btn:hover {
+            background: #4f46e5;
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+
+        .stats {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>PhishSim Panel</h1>
+        <div class="subtitle">Research Dataset Visualizer & Control Dashboard</div>
+    </header>
+
+    <div class="stats">
+        Currently hosting <strong>266</strong> synthetic phishing variants.
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="search" placeholder="Search domain or category..." onkeyup="filterSites()">
+    </div>
+
+    <div class="grid" id="sitesGrid">
+        
+        <div class="card" data-domain="affirm.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">affirm.com</span>
+            </div>
+            <a href="phished/Banking_affirm.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="afterpay.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">afterpay.com</span>
+            </div>
+            <a href="phished/Banking_afterpay.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ally.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">ally.com</span>
+            </div>
+            <a href="phished/Banking_ally.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="americanexpress.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">americanexpress.com</span>
+            </div>
+            <a href="phished/Banking_americanexpress.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="amex.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">amex.com</span>
+            </div>
+            <a href="phished/Banking_amex.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="axonbank.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">axonbank.com</span>
+            </div>
+            <a href="phished/Banking_axonbank.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bankofamerica.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">bankofamerica.com</span>
+            </div>
+            <a href="phished/Banking_bankofamerica.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="barclays.co.uk" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">barclays.co.uk</span>
+            </div>
+            <a href="phished/Banking_barclays.co.uk.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="blockfi.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">blockfi.com</span>
+            </div>
+            <a href="phished/Banking_blockfi.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="capitalone.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">capitalone.com</span>
+            </div>
+            <a href="phished/Banking_capitalone.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cash.app" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">cash.app</span>
+            </div>
+            <a href="phished/Banking_cash.app.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="chase.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">chase.com</span>
+            </div>
+            <a href="phished/Banking_chase.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="chime.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">chime.com</span>
+            </div>
+            <a href="phished/Banking_chime.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="citi.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">citi.com</span>
+            </div>
+            <a href="phished/Banking_citi.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="citizensbank.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">citizensbank.com</span>
+            </div>
+            <a href="phished/Banking_citizensbank.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="credit-suisse.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">credit-suisse.com</span>
+            </div>
+            <a href="phished/Banking_credit-suisse.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="db.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">db.com</span>
+            </div>
+            <a href="phished/Banking_db.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="discover.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">discover.com</span>
+            </div>
+            <a href="phished/Banking_discover.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="goldmansachs.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">goldmansachs.com</span>
+            </div>
+            <a href="phished/Banking_goldmansachs.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="hsbc.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">hsbc.com</span>
+            </div>
+            <a href="phished/Banking_hsbc.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="huntington.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">huntington.com</span>
+            </div>
+            <a href="phished/Banking_huntington.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="klarna.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">klarna.com</span>
+            </div>
+            <a href="phished/Banking_klarna.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="lendingclub.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">lendingclub.com</span>
+            </div>
+            <a href="phished/Banking_lendingclub.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="moneygram.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">moneygram.com</span>
+            </div>
+            <a href="phished/Banking_moneygram.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="mtb.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">mtb.com</span>
+            </div>
+            <a href="phished/Banking_mtb.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="navyfederal.org" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">navyfederal.org</span>
+            </div>
+            <a href="phished/Banking_navyfederal.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="nbkc.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">nbkc.com</span>
+            </div>
+            <a href="phished/Banking_nbkc.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="paypal.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">paypal.com</span>
+            </div>
+            <a href="phished/Banking_paypal.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="rbcroyalbank.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">rbcroyalbank.com</span>
+            </div>
+            <a href="phished/Banking_rbcroyalbank.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="regions.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">regions.com</span>
+            </div>
+            <a href="phished/Banking_regions.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="remitly.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">remitly.com</span>
+            </div>
+            <a href="phished/Banking_remitly.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="robinhood.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">robinhood.com</span>
+            </div>
+            <a href="phished/Banking_robinhood.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="santanderbank.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">santanderbank.com</span>
+            </div>
+            <a href="phished/Banking_santanderbank.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="scotiabank.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">scotiabank.com</span>
+            </div>
+            <a href="phished/Banking_scotiabank.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="sezzle.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">sezzle.com</span>
+            </div>
+            <a href="phished/Banking_sezzle.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="sofi.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">sofi.com</span>
+            </div>
+            <a href="phished/Banking_sofi.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="square.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">square.com</span>
+            </div>
+            <a href="phished/Banking_square.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="stripe.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">stripe.com</span>
+            </div>
+            <a href="phished/Banking_stripe.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="td.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">td.com</span>
+            </div>
+            <a href="phished/Banking_td.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="transferwise.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">transferwise.com</span>
+            </div>
+            <a href="phished/Banking_transferwise.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="truist.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">truist.com</span>
+            </div>
+            <a href="phished/Banking_truist.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ubs.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">ubs.com</span>
+            </div>
+            <a href="phished/Banking_ubs.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="upgrade.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">upgrade.com</span>
+            </div>
+            <a href="phished/Banking_upgrade.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="usbank.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">usbank.com</span>
+            </div>
+            <a href="phished/Banking_usbank.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="varomoney.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">varomoney.com</span>
+            </div>
+            <a href="phished/Banking_varomoney.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="venmo.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">venmo.com</span>
+            </div>
+            <a href="phished/Banking_venmo.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="visa.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">visa.com</span>
+            </div>
+            <a href="phished/Banking_visa.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="wellsfargo.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">wellsfargo.com</span>
+            </div>
+            <a href="phished/Banking_wellsfargo.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="westernunion.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">westernunion.com</span>
+            </div>
+            <a href="phished/Banking_westernunion.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="worldremit.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">worldremit.com</span>
+            </div>
+            <a href="phished/Banking_worldremit.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="xoom.com" data-category="banking">
+            <div class="card-header">
+                <span class="category-tag">Banking</span>
+                <span class="domain-name">xoom.com</span>
+            </div>
+            <a href="phished/Banking_xoom.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="alibaba.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">alibaba.com</span>
+            </div>
+            <a href="phished/E-Commerce_alibaba.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="aliexpress.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">aliexpress.com</span>
+            </div>
+            <a href="phished/E-Commerce_aliexpress.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="amazon.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">amazon.com</span>
+            </div>
+            <a href="phished/E-Commerce_amazon.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="apple.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">apple.com</span>
+            </div>
+            <a href="phished/E-Commerce_apple.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="asos.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">asos.com</span>
+            </div>
+            <a href="phished/E-Commerce_asos.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bathandbodyworks.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">bathandbodyworks.com</span>
+            </div>
+            <a href="phished/E-Commerce_bathandbodyworks.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bedbathandbeyond.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">bedbathandbeyond.com</span>
+            </div>
+            <a href="phished/E-Commerce_bedbathandbeyond.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="belk.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">belk.com</span>
+            </div>
+            <a href="phished/E-Commerce_belk.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bhphotovideo.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">bhphotovideo.com</span>
+            </div>
+            <a href="phished/E-Commerce_bhphotovideo.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bloomingdales.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">bloomingdales.com</span>
+            </div>
+            <a href="phished/E-Commerce_bloomingdales.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="boohoo.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">boohoo.com</span>
+            </div>
+            <a href="phished/E-Commerce_boohoo.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="burlington.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">burlington.com</span>
+            </div>
+            <a href="phished/E-Commerce_burlington.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cb2.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">cb2.com</span>
+            </div>
+            <a href="phished/E-Commerce_cb2.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="chewy.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">chewy.com</span>
+            </div>
+            <a href="phished/E-Commerce_chewy.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="craigslist.org" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">craigslist.org</span>
+            </div>
+            <a href="phished/E-Commerce_craigslist.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="crateandbarrel.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">crateandbarrel.com</span>
+            </div>
+            <a href="phished/E-Commerce_crateandbarrel.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cvs.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">cvs.com</span>
+            </div>
+            <a href="phished/E-Commerce_cvs.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="dell.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">dell.com</span>
+            </div>
+            <a href="phished/E-Commerce_dell.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="dillards.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">dillards.com</span>
+            </div>
+            <a href="phished/E-Commerce_dillards.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="etsy.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">etsy.com</span>
+            </div>
+            <a href="phished/E-Commerce_etsy.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="gap.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">gap.com</span>
+            </div>
+            <a href="phished/E-Commerce_gap.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="hm.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">hm.com</span>
+            </div>
+            <a href="phished/E-Commerce_hm.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="homedepot.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">homedepot.com</span>
+            </div>
+            <a href="phished/E-Commerce_homedepot.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="hp.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">hp.com</span>
+            </div>
+            <a href="phished/E-Commerce_hp.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ikea.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">ikea.com</span>
+            </div>
+            <a href="phished/E-Commerce_ikea.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="kohls.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">kohls.com</span>
+            </div>
+            <a href="phished/E-Commerce_kohls.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="lenovo.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">lenovo.com</span>
+            </div>
+            <a href="phished/E-Commerce_lenovo.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="lowes.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">lowes.com</span>
+            </div>
+            <a href="phished/E-Commerce_lowes.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="macys.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">macys.com</span>
+            </div>
+            <a href="phished/E-Commerce_macys.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="neimanmarcus.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">neimanmarcus.com</span>
+            </div>
+            <a href="phished/E-Commerce_neimanmarcus.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="newegg.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">newegg.com</span>
+            </div>
+            <a href="phished/E-Commerce_newegg.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="nike.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">nike.com</span>
+            </div>
+            <a href="phished/E-Commerce_nike.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="nordstrom.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">nordstrom.com</span>
+            </div>
+            <a href="phished/E-Commerce_nordstrom.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="overstock.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">overstock.com</span>
+            </div>
+            <a href="phished/E-Commerce_overstock.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="petco.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">petco.com</span>
+            </div>
+            <a href="phished/E-Commerce_petco.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="petsmart.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">petsmart.com</span>
+            </div>
+            <a href="phished/E-Commerce_petsmart.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="potterybarn.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">potterybarn.com</span>
+            </div>
+            <a href="phished/E-Commerce_potterybarn.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="prettylittlething.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">prettylittlething.com</span>
+            </div>
+            <a href="phished/E-Commerce_prettylittlething.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="rakuten.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">rakuten.com</span>
+            </div>
+            <a href="phished/E-Commerce_rakuten.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="rossstores.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">rossstores.com</span>
+            </div>
+            <a href="phished/E-Commerce_rossstores.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="saksfifthavenue.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">saksfifthavenue.com</span>
+            </div>
+            <a href="phished/E-Commerce_saksfifthavenue.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="samsung.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">samsung.com</span>
+            </div>
+            <a href="phished/E-Commerce_samsung.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="sephora.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">sephora.com</span>
+            </div>
+            <a href="phished/E-Commerce_sephora.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="shein.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">shein.com</span>
+            </div>
+            <a href="phished/E-Commerce_shein.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="shopify.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">shopify.com</span>
+            </div>
+            <a href="phished/E-Commerce_shopify.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="target.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">target.com</span>
+            </div>
+            <a href="phished/E-Commerce_target.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="tjmaxx.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">tjmaxx.com</span>
+            </div>
+            <a href="phished/E-Commerce_tjmaxx.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ulta.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">ulta.com</span>
+            </div>
+            <a href="phished/E-Commerce_ulta.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="uniqlo.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">uniqlo.com</span>
+            </div>
+            <a href="phished/E-Commerce_uniqlo.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="walgreens.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">walgreens.com</span>
+            </div>
+            <a href="phished/E-Commerce_walgreens.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="walmart.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">walmart.com</span>
+            </div>
+            <a href="phished/E-Commerce_walmart.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="wayfair.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">wayfair.com</span>
+            </div>
+            <a href="phished/E-Commerce_wayfair.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="westelm.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">westelm.com</span>
+            </div>
+            <a href="phished/E-Commerce_westelm.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="williams-sonoma.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">williams-sonoma.com</span>
+            </div>
+            <a href="phished/E-Commerce_williams-sonoma.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="wish.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">wish.com</span>
+            </div>
+            <a href="phished/E-Commerce_wish.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="zappos.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">zappos.com</span>
+            </div>
+            <a href="phished/E-Commerce_zappos.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="zara.com" data-category="e-commerce">
+            <div class="card-header">
+                <span class="category-tag">E-Commerce</span>
+                <span class="domain-name">zara.com</span>
+            </div>
+            <a href="phished/E-Commerce_zara.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="academia.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">academia.edu</span>
+            </div>
+            <a href="phished/Education_academia.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="acm.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">acm.org</span>
+            </div>
+            <a href="phished/Education_acm.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="babbel.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">babbel.com</span>
+            </div>
+            <a href="phished/Education_babbel.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bc.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">bc.edu</span>
+            </div>
+            <a href="phished/Education_bc.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="berkeley.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">berkeley.edu</span>
+            </div>
+            <a href="phished/Education_berkeley.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="blackboard.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">blackboard.com</span>
+            </div>
+            <a href="phished/Education_blackboard.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bmj.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">bmj.com</span>
+            </div>
+            <a href="phished/Education_bmj.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="britannica.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">britannica.com</span>
+            </div>
+            <a href="phished/Education_britannica.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="brown.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">brown.edu</span>
+            </div>
+            <a href="phished/Education_brown.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="bu.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">bu.edu</span>
+            </div>
+            <a href="phished/Education_bu.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="busuu.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">busuu.com</span>
+            </div>
+            <a href="phished/Education_busuu.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="caltech.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">caltech.edu</span>
+            </div>
+            <a href="phished/Education_caltech.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="canvas.net" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">canvas.net</span>
+            </div>
+            <a href="phished/Education_canvas.net.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cell.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">cell.com</span>
+            </div>
+            <a href="phished/Education_cell.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="chegg.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">chegg.com</span>
+            </div>
+            <a href="phished/Education_chegg.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cmu.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">cmu.edu</span>
+            </div>
+            <a href="phished/Education_cmu.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="codecademy.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">codecademy.com</span>
+            </div>
+            <a href="phished/Education_codecademy.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="columbia.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">columbia.edu</span>
+            </div>
+            <a href="phished/Education_columbia.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cornell.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">cornell.edu</span>
+            </div>
+            <a href="phished/Education_cornell.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="coursehero.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">coursehero.com</span>
+            </div>
+            <a href="phished/Education_coursehero.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="coursera.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">coursera.org</span>
+            </div>
+            <a href="phished/Education_coursera.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="dartmouth.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">dartmouth.edu</span>
+            </div>
+            <a href="phished/Education_dartmouth.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="dictionary.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">dictionary.com</span>
+            </div>
+            <a href="phished/Education_dictionary.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="duke.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">duke.edu</span>
+            </div>
+            <a href="phished/Education_duke.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="duolingo.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">duolingo.com</span>
+            </div>
+            <a href="phished/Education_duolingo.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="edx.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">edx.org</span>
+            </div>
+            <a href="phished/Education_edx.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="emory.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">emory.edu</span>
+            </div>
+            <a href="phished/Education_emory.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="futurelearn.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">futurelearn.com</span>
+            </div>
+            <a href="phished/Education_futurelearn.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="gatech.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">gatech.edu</span>
+            </div>
+            <a href="phished/Education_gatech.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="geeksforgeeks.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">geeksforgeeks.org</span>
+            </div>
+            <a href="phished/Education_geeksforgeeks.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="georgetown.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">georgetown.edu</span>
+            </div>
+            <a href="phished/Education_georgetown.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="grammarly.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">grammarly.com</span>
+            </div>
+            <a href="phished/Education_grammarly.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="harvard.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">harvard.edu</span>
+            </div>
+            <a href="phished/Education_harvard.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ieee.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">ieee.org</span>
+            </div>
+            <a href="phished/Education_ieee.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="instructure.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">instructure.com</span>
+            </div>
+            <a href="phished/Education_instructure.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="investopedia.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">investopedia.com</span>
+            </div>
+            <a href="phished/Education_investopedia.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="jamanetwork.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">jamanetwork.com</span>
+            </div>
+            <a href="phished/Education_jamanetwork.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="jhu.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">jhu.edu</span>
+            </div>
+            <a href="phished/Education_jhu.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="jstor.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">jstor.org</span>
+            </div>
+            <a href="phished/Education_jstor.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="khanacademy.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">khanacademy.org</span>
+            </div>
+            <a href="phished/Education_khanacademy.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="linkedin.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">linkedin.com</span>
+            </div>
+            <a href="phished/Education_linkedin.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="loc.gov" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">loc.gov</span>
+            </div>
+            <a href="phished/Education_loc.gov.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="masterclass.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">masterclass.com</span>
+            </div>
+            <a href="phished/Education_masterclass.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="memrise.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">memrise.com</span>
+            </div>
+            <a href="phished/Education_memrise.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="merriam-webster.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">merriam-webster.com</span>
+            </div>
+            <a href="phished/Education_merriam-webster.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="mit.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">mit.edu</span>
+            </div>
+            <a href="phished/Education_mit.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="moodle.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">moodle.org</span>
+            </div>
+            <a href="phished/Education_moodle.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="nature.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">nature.com</span>
+            </div>
+            <a href="phished/Education_nature.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ncbi.nlm.nih.gov" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">ncbi.nlm.nih.gov</span>
+            </div>
+            <a href="phished/Education_ncbi.nlm.nih.gov.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="nd.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">nd.edu</span>
+            </div>
+            <a href="phished/Education_nd.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="nejm.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">nejm.org</span>
+            </div>
+            <a href="phished/Education_nejm.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="nyu.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">nyu.edu</span>
+            </div>
+            <a href="phished/Education_nyu.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="osu.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">osu.edu</span>
+            </div>
+            <a href="phished/Education_osu.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="pluralsight.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">pluralsight.com</span>
+            </div>
+            <a href="phished/Education_pluralsight.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="princeton.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">princeton.edu</span>
+            </div>
+            <a href="phished/Education_princeton.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="psu.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">psu.edu</span>
+            </div>
+            <a href="phished/Education_psu.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="quizlet.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">quizlet.com</span>
+            </div>
+            <a href="phished/Education_quizlet.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="researchgate.net" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">researchgate.net</span>
+            </div>
+            <a href="phished/Education_researchgate.net.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="rice.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">rice.edu</span>
+            </div>
+            <a href="phished/Education_rice.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="rosettastone.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">rosettastone.com</span>
+            </div>
+            <a href="phished/Education_rosettastone.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="science.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">science.org</span>
+            </div>
+            <a href="phished/Education_science.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="sciencedirect.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">sciencedirect.com</span>
+            </div>
+            <a href="phished/Education_sciencedirect.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="scribd.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">scribd.com</span>
+            </div>
+            <a href="phished/Education_scribd.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="skillshare.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">skillshare.com</span>
+            </div>
+            <a href="phished/Education_skillshare.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="springer.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">springer.com</span>
+            </div>
+            <a href="phished/Education_springer.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="stackoverflow.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">stackoverflow.com</span>
+            </div>
+            <a href="phished/Education_stackoverflow.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="stanford.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">stanford.edu</span>
+            </div>
+            <a href="phished/Education_stanford.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="tamu.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">tamu.edu</span>
+            </div>
+            <a href="phished/Education_tamu.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="tandfonline.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">tandfonline.com</span>
+            </div>
+            <a href="phished/Education_tandfonline.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ted.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">ted.com</span>
+            </div>
+            <a href="phished/Education_ted.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="thelancet.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">thelancet.com</span>
+            </div>
+            <a href="phished/Education_thelancet.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="thesaurus.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">thesaurus.com</span>
+            </div>
+            <a href="phished/Education_thesaurus.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="tufts.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">tufts.edu</span>
+            </div>
+            <a href="phished/Education_tufts.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ucdavis.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">ucdavis.edu</span>
+            </div>
+            <a href="phished/Education_ucdavis.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="uchicago.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">uchicago.edu</span>
+            </div>
+            <a href="phished/Education_uchicago.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ucla.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">ucla.edu</span>
+            </div>
+            <a href="phished/Education_ucla.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="ucsb.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">ucsb.edu</span>
+            </div>
+            <a href="phished/Education_ucsb.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="udacity.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">udacity.com</span>
+            </div>
+            <a href="phished/Education_udacity.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="udemy.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">udemy.com</span>
+            </div>
+            <a href="phished/Education_udemy.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="uiuc.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">uiuc.edu</span>
+            </div>
+            <a href="phished/Education_uiuc.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="umd.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">umd.edu</span>
+            </div>
+            <a href="phished/Education_umd.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="umich.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">umich.edu</span>
+            </div>
+            <a href="phished/Education_umich.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="umn.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">umn.edu</span>
+            </div>
+            <a href="phished/Education_umn.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="unc.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">unc.edu</span>
+            </div>
+            <a href="phished/Education_unc.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="upenn.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">upenn.edu</span>
+            </div>
+            <a href="phished/Education_upenn.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="usc.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">usc.edu</span>
+            </div>
+            <a href="phished/Education_usc.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="utexas.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">utexas.edu</span>
+            </div>
+            <a href="phished/Education_utexas.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="vanderbilt.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">vanderbilt.edu</span>
+            </div>
+            <a href="phished/Education_vanderbilt.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="virginia.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">virginia.edu</span>
+            </div>
+            <a href="phished/Education_virginia.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="w3schools.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">w3schools.com</span>
+            </div>
+            <a href="phished/Education_w3schools.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="wikihow.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">wikihow.com</span>
+            </div>
+            <a href="phished/Education_wikihow.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="wikipedia.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">wikipedia.org</span>
+            </div>
+            <a href="phished/Education_wikipedia.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="wiley.com" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">wiley.com</span>
+            </div>
+            <a href="phished/Education_wiley.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="wisc.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">wisc.edu</span>
+            </div>
+            <a href="phished/Education_wisc.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="worldcat.org" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">worldcat.org</span>
+            </div>
+            <a href="phished/Education_worldcat.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="yale.edu" data-category="education">
+            <div class="card-header">
+                <span class="category-tag">Education</span>
+                <span class="domain-name">yale.edu</span>
+            </div>
+            <a href="phished/Education_yale.edu.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_a2hosting.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_a2hosting.com</span>
+            </div>
+            <a href="phished/Email_Cloud_a2hosting.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_airtable.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_airtable.com</span>
+            </div>
+            <a href="phished/Email_Cloud_airtable.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_asana.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_asana.com</span>
+            </div>
+            <a href="phished/Email_Cloud_asana.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_aws.amazon.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_aws.amazon.com</span>
+            </div>
+            <a href="phished/Email_Cloud_aws.amazon.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_azure.microsoft.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_azure.microsoft.com</span>
+            </div>
+            <a href="phished/Email_Cloud_azure.microsoft.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_basecamp.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_basecamp.com</span>
+            </div>
+            <a href="phished/Email_Cloud_basecamp.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_bitbucket.org" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_bitbucket.org</span>
+            </div>
+            <a href="phished/Email_Cloud_bitbucket.org.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_bluehost.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_bluehost.com</span>
+            </div>
+            <a href="phished/Email_Cloud_bluehost.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_box.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_box.com</span>
+            </div>
+            <a href="phished/Email_Cloud_box.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_clickup.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_clickup.com</span>
+            </div>
+            <a href="phished/Email_Cloud_clickup.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_cloud.google.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_cloud.google.com</span>
+            </div>
+            <a href="phished/Email_Cloud_cloud.google.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_confluence.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_confluence.com</span>
+            </div>
+            <a href="phished/Email_Cloud_confluence.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_digitalocean.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_digitalocean.com</span>
+            </div>
+            <a href="phished/Email_Cloud_digitalocean.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_dreamhost.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_dreamhost.com</span>
+            </div>
+            <a href="phished/Email_Cloud_dreamhost.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_dropbox.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_dropbox.com</span>
+            </div>
+            <a href="phished/Email_Cloud_dropbox.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_firebase.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_firebase.com</span>
+            </div>
+            <a href="phished/Email_Cloud_firebase.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_fly.io" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_fly.io</span>
+            </div>
+            <a href="phished/Email_Cloud_fly.io.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_freshworks.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_freshworks.com</span>
+            </div>
+            <a href="phished/Email_Cloud_freshworks.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_gitlab.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_gitlab.com</span>
+            </div>
+            <a href="phished/Email_Cloud_gitlab.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_gmail.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_gmail.com</span>
+            </div>
+            <a href="phished/Email_Cloud_gmail.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_gmx.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_gmx.com</span>
+            </div>
+            <a href="phished/Email_Cloud_gmx.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_godaddy.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_godaddy.com</span>
+            </div>
+            <a href="phished/Email_Cloud_godaddy.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_google.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_google.com</span>
+            </div>
+            <a href="phished/Email_Cloud_google.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_heroku.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_heroku.com</span>
+            </div>
+            <a href="phished/Email_Cloud_heroku.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_hostgator.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_hostgator.com</span>
+            </div>
+            <a href="phished/Email_Cloud_hostgator.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_hubspot.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_hubspot.com</span>
+            </div>
+            <a href="phished/Email_Cloud_hubspot.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_ibm.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_ibm.com</span>
+            </div>
+            <a href="phished/Email_Cloud_ibm.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_icloud.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_icloud.com</span>
+            </div>
+            <a href="phished/Email_Cloud_icloud.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_inmotionhosting.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_inmotionhosting.com</span>
+            </div>
+            <a href="phished/Email_Cloud_inmotionhosting.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_intuit.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_intuit.com</span>
+            </div>
+            <a href="phished/Email_Cloud_intuit.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_jira.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_jira.com</span>
+            </div>
+            <a href="phished/Email_Cloud_jira.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_kinsta.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_kinsta.com</span>
+            </div>
+            <a href="phished/Email_Cloud_kinsta.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_mail.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_mail.com</span>
+            </div>
+            <a href="phished/Email_Cloud_mail.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_mediafire.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_mediafire.com</span>
+            </div>
+            <a href="phished/Email_Cloud_mediafire.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_microsoft.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_microsoft.com</span>
+            </div>
+            <a href="phished/Email_Cloud_microsoft.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_monday.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_monday.com</span>
+            </div>
+            <a href="phished/Email_Cloud_monday.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_namecheap.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_namecheap.com</span>
+            </div>
+            <a href="phished/Email_Cloud_namecheap.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_netlify.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_netlify.com</span>
+            </div>
+            <a href="phished/Email_Cloud_netlify.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_notion.so" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_notion.so</span>
+            </div>
+            <a href="phished/Email_Cloud_notion.so.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_onedrive.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_onedrive.com</span>
+            </div>
+            <a href="phished/Email_Cloud_onedrive.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_oracle.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_oracle.com</span>
+            </div>
+            <a href="phished/Email_Cloud_oracle.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_outlook.live.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_outlook.live.com</span>
+            </div>
+            <a href="phished/Email_Cloud_outlook.live.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_protonmail.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_protonmail.com</span>
+            </div>
+            <a href="phished/Email_Cloud_protonmail.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_railway.app" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_railway.app</span>
+            </div>
+            <a href="phished/Email_Cloud_railway.app.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_redis.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_redis.com</span>
+            </div>
+            <a href="phished/Email_Cloud_redis.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_render.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_render.com</span>
+            </div>
+            <a href="phished/Email_Cloud_render.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_sage.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_sage.com</span>
+            </div>
+            <a href="phished/Email_Cloud_sage.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_salesforce.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_salesforce.com</span>
+            </div>
+            <a href="phished/Email_Cloud_salesforce.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_siteground.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_siteground.com</span>
+            </div>
+            <a href="phished/Email_Cloud_siteground.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_slack.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_slack.com</span>
+            </div>
+            <a href="phished/Email_Cloud_slack.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_smartsheet.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_smartsheet.com</span>
+            </div>
+            <a href="phished/Email_Cloud_smartsheet.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_sourceforge.net" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_sourceforge.net</span>
+            </div>
+            <a href="phished/Email_Cloud_sourceforge.net.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_squarespace.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_squarespace.com</span>
+            </div>
+            <a href="phished/Email_Cloud_squarespace.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_stackoverflow.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_stackoverflow.com</span>
+            </div>
+            <a href="phished/Email_Cloud_stackoverflow.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_supabase.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_supabase.com</span>
+            </div>
+            <a href="phished/Email_Cloud_supabase.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_trello.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_trello.com</span>
+            </div>
+            <a href="phished/Email_Cloud_trello.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_vercel.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_vercel.com</span>
+            </div>
+            <a href="phished/Email_Cloud_vercel.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_waveapps.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_waveapps.com</span>
+            </div>
+            <a href="phished/Email_Cloud_waveapps.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_weebly.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_weebly.com</span>
+            </div>
+            <a href="phished/Email_Cloud_weebly.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_wetransfer.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_wetransfer.com</span>
+            </div>
+            <a href="phished/Email_Cloud_wetransfer.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_wix.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_wix.com</span>
+            </div>
+            <a href="phished/Email_Cloud_wix.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+        <div class="card" data-domain="cloud_wordpress.com" data-category="email">
+            <div class="card-header">
+                <span class="category-tag">Email</span>
+                <span class="domain-name">Cloud_wordpress.com</span>
+            </div>
+            <a href="phished/Email_Cloud_wordpress.com.html" class="view-btn" target="_blank">Launch Simulation</a>
+        </div>
+        
+    </div>
+
+    <script>
+        function filterSites() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const cards = document.querySelectorAll('.card');
+            
+            cards.forEach(card => {
+                const domain = card.getAttribute('data-domain');
+                const category = card.getAttribute('data-category');
+                
+                if (domain.includes(query) || category.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
